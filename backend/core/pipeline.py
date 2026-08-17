@@ -10,7 +10,7 @@ import os, json, asyncio
 load_dotenv()
 
 # ─── Groq model ───────────────────────────────────────────────────
-GROQ_MODEL = "llama-3.1-8b-instant"   # free, ultra-fast, always-on
+GROQ_MODEL = "openai/gpt-oss-20b"   # free, ultra-fast, always-on
 
 # ─── Global concurrency limiter ───────────────────────────────────
 # Controls the maximum number of simultaneous Groq API calls across ALL
@@ -50,7 +50,7 @@ DEFAULT_MATRIX = "epistemic"
 
 def get_llm(temperature: float = 0.7, model_name: str | None = None,
             max_tokens: int = 2048) -> ChatGroq:
-    """Build a ChatGroq client using llama-3.1-8b-instant.
+    """Build a ChatGroq client using openai/gpt-oss-20b.
     max_tokens can be overridden per-call to limit output and reduce TPM consumption.
     """
     model = model_name or os.getenv("GROQ_MODEL", GROQ_MODEL)

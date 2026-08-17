@@ -7,12 +7,12 @@ load_dotenv()
 
 # ─── Shared model factory ─────────────────────────────────────────
 def get_llm(temperature: float = 0.7, model_name: str | None = None) -> ChatGroq:
-    """Build a ChatGroq client using llama-3.1-8b-instant (free, ultra-fast).
+    """Build a ChatGroq client using openai/gpt-oss-20b (free, ultra-fast).
     max_tokens=400: covers any structured 6-field JSON response with a 65%
     buffer (6 fields × ~40 tokens = ~240 tokens used). Keeps per-call TPM
     consumption predictable without ever truncating a complete JSON object.
     """
-    model = model_name or os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+    model = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     return ChatGroq(
         model=model,
         groq_api_key=os.getenv("GROQ_API_KEY"),
