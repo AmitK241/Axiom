@@ -286,6 +286,9 @@ Return ONLY a valid JSON array of exactly 3 items, no markdown, no explanation:
                     data = json.loads(text)
                     return data if isinstance(data, list) else []
                 except Exception:
+                    if attempt < max_retries - 1:
+                        print(f"[AXIOM] Parse error from extract_assumptions, retrying ({attempt + 1}/{max_retries})")
+                        continue
                     return [
                         {
                             "assumption": f"Core assumption of {field}",
