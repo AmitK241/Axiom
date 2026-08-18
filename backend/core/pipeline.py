@@ -134,7 +134,13 @@ async def invoke_with_fallback(agent_fn, assumption: str, field: str,
                     result = await loop.run_in_executor(
                         None, agent_fn, assumption, field, llm
                     )
-                    return result
+                    if "Parse error" not in str(result.get("evidence", "")):
+                        return result
+                    if attempt == max_retries - 1:
+                        return result
+                    # Otherwise, it's a parse error and we have retries left.
+                    print(f"[AXIOM] Parse error from {agent_fn.__name__}, retrying ({attempt + 1}/{max_retries})")
+                    continue
                 except Exception as exc:
                     err_str = str(exc)
                     is_rate_limit = (
@@ -209,7 +215,13 @@ Return JSON with these exact keys (all values: 1-2 sentences max):
                 llm = get_llm(temperature=temperature, max_tokens=700)
                 loop = asyncio.get_event_loop()
                 response = await loop.run_in_executor(None, llm.invoke, messages)
-                return safe_json_parse(response.content)
+                result = safe_json_parse(response.content)
+                if "Parse error" not in str(result.get("evidence", "")):
+                    return result
+                if attempt == max_retries - 1:
+                    return result
+                print(f"[AXIOM] Parse error from {persona_name}, retrying ({attempt + 1}/{max_retries})")
+                continue
             except Exception as exc:
                 err_str = str(exc)
                 is_rate_limit = (
@@ -376,8 +388,14 @@ Synthesize into a verdict. Return ONLY valid JSON, no markdown:
                     None, llm.invoke, [HumanMessage(content=synthesis_prompt)]
                 )
                 synthesis = safe_json_parse(response.content)
-                results["synthesis"] = synthesis
-                return results
+                if "Parse error" not in str(synthesis.get("evidence", "")):
+                    results["synthesis"] = synthesis
+                    return results
+                if attempt == max_retries - 1:
+                    results["synthesis"] = synthesis
+                    return results
+                print(f"[AXIOM] Parse error from synthesis, retrying ({attempt + 1}/{max_retries})")
+                continue
             except Exception as exc:
                 err_str = str(exc)
                 is_rate_limit = (
