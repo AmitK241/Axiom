@@ -29,6 +29,7 @@ Rules:
 - Focus on cases where an assumption was so accepted nobody questioned it
 - Be precise and avoid repetition — one sharp example beats three vague ones
 - Show how the assumption eventually fell apart
+- EVERY field is mandatory. Do NOT use "N/A", placeholders, or empty strings.
 
 Output format: strict JSON only, no markdown, no preamble.""",
 
@@ -90,17 +91,21 @@ Assumption: "{assumption}"
 
 Return JSON (values: 1-2 sentences max):
 {{
+    "challenge": "one sharp historical challenge to this assumption",
     "historical_precedent": "specific historical case where similar assumption failed",
     "year_approximate": "approximate year or decade",
     "how_it_fell": "how was it proven wrong",
-    "challenge": "one sharp historical challenge to this assumption",
     "risk_level": "low|medium|high|catastrophic",
-    "evidence_ref": "one real-world data point, or empty string"
+    "evidence_ref": "one specific real-world data point or citation"
 }}
 """)
     ]
     response = llm.invoke(messages)
-    return safe_json_parse(response.content)
+    res = safe_json_parse(response.content)
+    # Content-based validation: if challenge is empty or missing, trigger a retry
+    if not res.get("challenge") or str(res.get("challenge", "")).strip() in ["", "N/A", "None"]:
+        return {"evidence": "Parse error — challenge was empty or missing"}
+    return res
 
 def run_contrarian(assumption: str, field: str, llm=None) -> dict:
     llm = llm or get_llm(temperature=0.9)
