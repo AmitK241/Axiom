@@ -17,7 +17,7 @@ def get_llm(temperature: float = 0.7, model_name: str | None = None) -> ChatGroq
         model=model,
         groq_api_key=os.getenv("GROQ_API_KEY"),
         temperature=temperature,
-        max_tokens=400,
+        max_tokens=800,
     )
 
 AGENT_PROMPTS = {

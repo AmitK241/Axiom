@@ -125,7 +125,7 @@ async def invoke_with_fallback(agent_fn, assumption: str, field: str,
         # 400 tokens is ample for any structured agent JSON response
         # (6 fields × ~40 tokens each = ~240 tokens; 400 gives a safe 65% buffer
         # without risking truncation mid-JSON).
-        llm = get_llm(temperature=temperature, max_tokens=400)
+        llm = get_llm(temperature=temperature, max_tokens=800)
 
         for attempt in range(max_retries):
             async with semaphore:
@@ -206,7 +206,7 @@ Return JSON with these exact keys (all values: 1-2 sentences max):
                 # 350 tokens: 6 fields × ~35 tokens = ~210 tokens used;
                 # 350 gives a 65% buffer — tight enough to save TPM but
                 # never truncates a complete JSON object.
-                llm = get_llm(temperature=temperature, max_tokens=350)
+                llm = get_llm(temperature=temperature, max_tokens=700)
                 loop = asyncio.get_event_loop()
                 response = await loop.run_in_executor(None, llm.invoke, messages)
                 return safe_json_parse(response.content)
@@ -370,7 +370,7 @@ Synthesize into a verdict. Return ONLY valid JSON, no markdown:
         async with semaphore:
             try:
                 # Synthesis: 5 short fields — 300 tokens is generous.
-                llm = get_llm(temperature=0.5, max_tokens=300)
+                llm = get_llm(temperature=0.5, max_tokens=600)
                 loop = asyncio.get_event_loop()
                 response = await loop.run_in_executor(
                     None, llm.invoke, [HumanMessage(content=synthesis_prompt)]
@@ -431,7 +431,7 @@ async def generate_alternative_worlds(
     n = ALTERNATIVE_WORLDS_COUNT
     semaphore = _get_semaphore()
     # 600 tokens: enough for N=3 worlds with buffer; raise env var for N>3.
-    llm = get_llm(temperature=0.85, max_tokens=600)
+    llm = get_llm(temperature=0.85, max_tokens=1200)
     prompt = f"""Field: {field}
 Assumption that might be FUNDAMENTALLY WRONG: "{assumption}"
 Evidence it's wrong: {synthesis.get('strongest_challenge', 'multiple angles')[:200]}
