@@ -251,27 +251,31 @@ Return JSON with these exact keys (all values: 1-2 sentences max):
 async def extract_assumptions(field: str) -> list[dict]:
     """Extract 3 hidden assumptions from the given field via Groq."""
     semaphore = _get_semaphore()
-    llm = get_llm(temperature=0.6, max_tokens=800)
-    prompt = f"""You are a world-class epistemic analyst. Analyze the field/idea/policy: "{field}"
+    llm = get_llm(temperature=0.6, max_tokens=2048)
+    prompt = f"""You are a world-class epistemic analyst. Analyze the topic: "{field}"
 
 Extract EXACTLY 3 high-impact, core hidden assumptions that practitioners take completely for granted.
 These must be beliefs so fundamental that questioning them seems absurd to insiders.
 
-STRICT CONSTRAINT: Do NOT generate more than 3 assumptions under any circumstances.
-Keep them deep, unique, and highly targeted — prioritise the 3 most dangerous blind spots only.
+Keep them deep, unique, and highly targeted — prioritize the 3 most critical blind spots.
 
-Return ONLY a valid JSON array of exactly 3 items, no markdown, no explanation:
-[
-  {{
-    "assumption": "clear statement of the hidden assumption",
-    "confidence": 85,
-    "evidence_strength": "weak|medium|strong",
-    "domain": "core|peripheral",
-    "why_hidden": "one sentence: why nobody questions this"
-  }}
-]"""
+Return ONLY valid JSON with this exact structure:
+{{
+  "assumptions": [
+    {{
+      "assumption": "clear statement of the hidden assumption",
+      "confidence": 85,
+      "evidence_strength": "weak|medium|strong",
+      "domain": "core|peripheral",
+      "why_hidden": "one sentence: why nobody questions this"
+    }}
+  ]
+}}"""
 
-    messages = [HumanMessage(content=prompt)]
+    messages = [
+        SystemMessage(content="You are an epistemic analyst. Output valid JSON only, no markdown, no preamble."),
+        HumanMessage(content=prompt)
+    ]
     max_retries = 3
     backoff_seconds = [2, 4, 8]
 
@@ -284,7 +288,11 @@ Return ONLY a valid JSON array of exactly 3 items, no markdown, no explanation:
                 text = text.replace("```json", "").replace("```", "").strip()
                 try:
                     data = json.loads(text)
-                    return data if isinstance(data, list) else []
+                    if isinstance(data, dict) and "assumptions" in data and isinstance(data["assumptions"], list):
+                        return data["assumptions"]
+                    if isinstance(data, list):
+                        return data
+                    return []
                 except Exception:
                     if attempt < max_retries - 1:
                         print(f"[AXIOM] Parse error from extract_assumptions, retrying ({attempt + 1}/{max_retries})")
@@ -384,11 +392,13 @@ Synthesize into a verdict. Return ONLY valid JSON, no markdown:
     for attempt in range(max_retries):
         async with semaphore:
             try:
-                # Synthesis: 5 short fields — 300 tokens is generous.
-                llm = get_llm(temperature=0.5, max_tokens=600)
+                llm = get_llm(temperature=0.5, max_tokens=2048)
                 loop = asyncio.get_event_loop()
                 response = await loop.run_in_executor(
-                    None, llm.invoke, [HumanMessage(content=synthesis_prompt)]
+                    None, llm.invoke, [
+                        SystemMessage(content="You are an epistemic synthesizer. Output valid JSON only, no markdown, no preamble."),
+                        HumanMessage(content=synthesis_prompt)
+                    ]
                 )
                 synthesis = safe_json_parse(response.content)
                 if "Parse error" not in str(synthesis.get("evidence", "")):
@@ -430,29 +440,10 @@ async def generate_alternative_worlds(
     All scenarios are requested together in a single prompt that returns a
     JSON envelope {"worlds": [...]}.  This saves N-1 repeated system-prompt
     and HTTP overhead compared to calling once per scenario.
-
-    max_tokens budget (600):
-      Each world has 6 fields.  Conservative per-field estimate:
-        world_name       ~8 tokens
-        tagline          ~20 tokens
-        description      ~50 tokens   (2 sentences)
-        research_dirs ×2 ~30 tokens
-        startup_opp      ~25 tokens
-        probability       ~3 tokens
-      Total per world  ~136 tokens
-      3 worlds × 136  = ~408 tokens
-      + JSON envelope overhead ~30 tokens
-      600 gives a comfortable ~35% buffer — enough to finish a full
-      JSON array without ever truncating mid-object.
-
-    Truncation safety: the outer try/except on json.loads will catch any
-    partial JSON (e.g. from an unexpected mid-array cut) and return an
-    empty list, which the UI handles gracefully with a fallback message.
     """
     n = ALTERNATIVE_WORLDS_COUNT
     semaphore = _get_semaphore()
-    # 600 tokens: enough for N=3 worlds with buffer; raise env var for N>3.
-    llm = get_llm(temperature=0.85, max_tokens=1200)
+    llm = get_llm(temperature=0.85, max_tokens=2048)
     prompt = f"""Field: {field}
 Assumption that might be FUNDAMENTALLY WRONG: "{assumption}"
 Evidence it's wrong: {synthesis.get('strongest_challenge', 'multiple angles')[:200]}

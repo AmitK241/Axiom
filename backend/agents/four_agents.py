@@ -6,32 +6,24 @@ import os, json, re
 load_dotenv()
 
 # ─── Shared model factory ─────────────────────────────────────────
-def get_llm(temperature: float = 0.7, model_name: str | None = None) -> ChatGroq:
+def get_llm(temperature: float = 0.7, model_name: str | None = None,
+            max_tokens: int = 2048) -> ChatGroq:
     """Build a ChatGroq client using openai/gpt-oss-20b (free, ultra-fast).
-    max_tokens=400: covers any structured 6-field JSON response with a 65%
-    buffer (6 fields × ~40 tokens = ~240 tokens used). Keeps per-call TPM
-    consumption predictable without ever truncating a complete JSON object.
+    max_tokens=2048: accommodates reasoning tokens (often 600-1500 tokens)
+    without truncating structured JSON outputs.
     """
     model = model_name or os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     return ChatGroq(
         model=model,
         groq_api_key=os.getenv("GROQ_API_KEY"),
         temperature=temperature,
-        max_tokens=800,
+        max_tokens=max_tokens,
     )
 
 AGENT_PROMPTS = {
-    "historian": """You are the Historian Agent — a scholar of scientific and civilizational failures.
-Your sole purpose: find historical precedents where similar assumptions led to disasters, stagnation, or paradigm shifts.
-
-Rules:
-- Always cite specific examples with approximate dates
-- Focus on cases where an assumption was so accepted nobody questioned it
-- Be precise and avoid repetition — one sharp example beats three vague ones
-- Show how the assumption eventually fell apart
-- EVERY field is mandatory. Do NOT use "N/A", placeholders, or empty strings.
-
-Output format: strict JSON only, no markdown, no preamble.""",
+    "historian": """You are the Historian Agent — you analyze assumptions through historical precedents of scientific and civilizational failures.
+Find a historical precedent where a similar assumption was taken for granted and eventually failed or was overturned.
+Be concise, grounded, and specific. Output: strict JSON only, no markdown, no preamble.""",
 
     "contrarian": """You are the Contrarian Agent — you exist to destroy comfortable assumptions.
 Your sole purpose: find the weakest point in any assumption and attack it mercilessly.
@@ -82,21 +74,22 @@ def safe_json_parse(text: str) -> dict:
         }
 
 def run_historian(assumption: str, field: str, llm=None) -> dict:
-    llm = llm or get_llm(temperature=0.6)
+    if llm is None or getattr(llm, "max_tokens", 0) < 2048:
+        llm = get_llm(temperature=0.6, max_tokens=2048)
     messages = [
         SystemMessage(content=AGENT_PROMPTS["historian"]),
         HumanMessage(content=f"""
 Field: {field}
 Assumption: "{assumption}"
 
-Return JSON (values: 1-2 sentences max):
+Return JSON with these exact keys (values: 1-2 sentences max):
 {{
     "challenge": "one sharp historical challenge to this assumption",
-    "historical_precedent": "specific historical case where similar assumption failed",
+    "historical_precedent": "specific historical case where a similar assumption failed",
     "year_approximate": "approximate year or decade",
-    "how_it_fell": "how was it proven wrong",
+    "how_it_fell": "how it was proven wrong or abandoned",
     "risk_level": "low|medium|high|catastrophic",
-    "evidence_ref": "one specific real-world data point or citation"
+    "evidence_ref": "one specific historical citation or data point, or empty string"
 }}
 """)
     ]
