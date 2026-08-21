@@ -28,6 +28,7 @@
 [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](#)
 [![D3.js](https://img.shields.io/badge/D3.js-F9A03C?style=flat-square&logo=d3.js&logoColor=white)](#)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](#)
+[![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)](#)
 
 <br/>
 
@@ -41,7 +42,7 @@
 
 - [Why AXIOM Exists](#-why-axiom-exists)
 - [What It Actually Does](#-what-it-actually-does)
-- [System Architecture](#-system-architecture)
+- [System Architecture](#️-system-architecture)
 - [The Dual Matrix Engine](#️-the-dual-matrix-engine)
 - [Engineering Deep-Dives](#-engineering-deep-dives)
 - [Live Demo](#-live-demo)
@@ -72,7 +73,7 @@ Every founder thinks their idea is a supercar — sleek, fast, ready for the roa
 
 Feed AXIOM a belief, a startup thesis, or a philosophical claim. Four specialized AI agents debate it from every angle — attacking its weakest joints, stress-testing its assumptions, and mapping exactly where it would crumple under real-world pressure.
 
-> **Output:** a Resiliency Score (0–100) — how much of your idea survives the crash, and precisely which assumptions caused the damage.
+> **Output:** a Blind Spot Score (0–100) across three weighted dimensions — hiddenness, evidence weakness, and paradigm impact — plus a full agent debate transcript and a set of "alternative world" scenarios for every assumption that turns out to be wrong.
 
 <br/>
 
@@ -81,7 +82,7 @@ Feed AXIOM a belief, a startup thesis, or a philosophical claim. Four specialize
 <table>
 <tr>
 <td width="90" align="center"><b>01</b><br/>Extract</td>
-<td>AXIOM decomposes your input into its hidden, unstated assumptions</td>
+<td>AXIOM decomposes your input into up to three hidden, unstated core assumptions</td>
 </tr>
 <tr>
 <td width="90" align="center"><b>02</b><br/>Debate</td>
@@ -93,7 +94,7 @@ Feed AXIOM a belief, a startup thesis, or a philosophical claim. Four specialize
 </tr>
 <tr>
 <td width="90" align="center"><b>04</b><br/>Score</td>
-<td>A weighted Resiliency Score is calculated across hiddenness, evidence weakness, and paradigm impact</td>
+<td>A weighted Blind Spot Score is calculated across hiddenness, evidence weakness, and paradigm impact</td>
 </tr>
 </table>
 
@@ -102,24 +103,25 @@ Feed AXIOM a belief, a startup thesis, or a philosophical claim. Four specialize
 ## 🏗️ System Architecture
 
 ```
-┌──────────────┐      SSE Stream       ┌───────────────────┐
-│   React SPA   │ ◄──────────────────► │   FastAPI Backend   │
-│ (Vercel Edge) │   /api/analyze/stream │   (Railway/Render)  │
-└──────────────┘                        └──────────┬─────────┘
-                                                     │
-                        ┌────────────────────────────┼────────────────────────────┐
-                        │                             │                             │
-                 ┌──────▼──────┐             ┌────────▼────────┐          ┌────────▼────────┐
-                 │  4× Agents  │             │  Alt-Worlds Gen  │          │   MongoDB Atlas  │
-                 │  (Groq LPU) │             │   (Groq LPU)     │          │  + ChromaDB      │
-                 └─────────────┘             └──────────────────┘          └──────────────────┘
+┌───────────────┐      SSE Stream        ┌────────────────────┐
+│   React SPA    │ ◄───────────────────► │   FastAPI Backend    │
+│  (Vercel Edge)  │   /api/analyze/stream  │      (Render)         │
+└───────────────┘                         └──────────┬─────────┘
+                                                       │
+                          ┌─────────────────────────────┼─────────────────────────────┐
+                          │                              │                              │
+                   ┌──────▼──────┐              ┌────────▼────────┐            ┌────────▼────────┐
+                   │  4× Agents   │              │  Alt-Worlds Gen   │            │   MongoDB Atlas   │
+                   │  (Groq LPU)  │              │    (Groq LPU)      │            │   + ChromaDB       │
+                   └──────────────┘              └────────────────────┘            └────────────────────┘
 ```
 
 Built with **production-grade resilience** in mind, not just a demo-day prototype:
 
 - ⚙️ **Concurrency-safe** — `asyncio.Semaphore`-gated LLM calls handle multiple simultaneous users without triggering upstream rate limits
 - 🔁 **Self-healing streams** — a sliding watchdog detects stalled SSE connections and transparently recovers already-persisted results from MongoDB, so a network hiccup never means a lost analysis
-- 📉 **Token-optimized** — capped `max_tokens` and batched generation calls keep inference costs and rate-limit pressure low **without shrinking output quality**
+- ♻️ **Retry-on-malformation** — every agent call validates its own JSON output (not just parse success but field-level content) and retries with exponential backoff before ever falling back, so a single bad generation can't blank out an entire analysis
+- 📉 **Token-tuned for reasoning models** — `max_tokens` budgets are sized to absorb the hidden chain-of-thought reasoning tokens modern models spend before producing visible output, so responses are never cut off mid-thought
 - 📈 **Load-tested** — verified stable under 4–5 concurrent full-pipeline analyses on free-tier infrastructure
 
 <br/>
@@ -139,8 +141,8 @@ AXIOM routes every analysis through one of **two specialized 4-agent matrices**,
 | Agent | Role |
 |---|---|
 | 💰 **Investor** | Product-market fit, unit economics, venture-grade returns |
-| ⚔️ **Critic** | Attacks weak operational assumptions & scalability gaps |
-| 🛒 **Customer** | Real-world adoption friction, willingness to pay |
+| 🗡️ **Corporate Critic** | Attacks weak operational assumptions & scalability gaps |
+| 🛒 **Target Customer** | Real-world adoption friction, willingness to pay |
 | 🚀 **Growth Hacker** | Viral mechanics, acquisition friction, scale vectors |
 
 </td>
@@ -167,9 +169,10 @@ A few things under the hood that go beyond a typical hackathon MVP:
 |---|---|
 | **🌌 Particle Engine** | Custom canvas-based ambient particle field with spring-back cursor interaction — no WebGL dependency, stable across low-end devices |
 | **🕸️ Assumption Graph** | Every detected assumption renders as a D3 force-simulation node, sized and color-coded by blind spot score, with hover-to-reveal detail |
-| **⚡ Groq LPU Inference** | Multi-agent debate runs on `llama-3.1-8b-instant` via Groq's custom LPU hardware for near-instant response vs. typical multi-second GPU latency |
+| **⚡ Groq LPU Inference** | Multi-agent debate runs on `openai/gpt-oss-20b` via Groq's custom LPU hardware for near-instant response vs. typical multi-second GPU latency |
 | **🛡️ Watchdog + DB Rescue** | Sliding-window timer detects a silent SSE pipe (common on serverless cold starts) and recovers the completed result server-side, instead of leaving the user on an infinite spinner |
 | **🚦 Rate-Limit Resilience** | Exponential backoff + concurrency semaphore around every LLM call, tuned to survive Groq free-tier limits under real concurrent load |
+| **🧩 Content-Aware Retries** | Retry logic inspects not just whether JSON parsed, but whether critical fields actually contain content — catching silent "empty field" failures a naive parse-success check would miss |
 
 <br/>
 
@@ -198,7 +201,7 @@ A few things under the hood that go beyond a typical hackathon MVP:
 </tr>
 <tr>
 <td><b>AI Inference</b></td>
-<td>Groq LPU — <code>llama-3.1-8b-instant</code></td>
+<td>Groq LPU — <code>openai/gpt-oss-20b</code></td>
 </tr>
 <tr>
 <td><b>Database</b></td>
@@ -206,7 +209,7 @@ A few things under the hood that go beyond a typical hackathon MVP:
 </tr>
 <tr>
 <td><b>Infrastructure</b></td>
-<td>Vercel (frontend) · Railway / Render (backend)</td>
+<td>Vercel (frontend) · Render (backend)</td>
 </tr>
 </table>
 
@@ -226,6 +229,8 @@ npm run dev
 
 # Backend (separate terminal)
 cd backend
+python -m venv venv
+source venv/Scripts/activate   # Windows (Git Bash) — use `source venv/bin/activate` on macOS/Linux
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
@@ -250,6 +255,7 @@ FRONTEND_URL=http://localhost:5173
 - [ ] **Team Workspace** — collaborative analysis for co-founders and research teams
 - [ ] **Historical Audit Trail** — saved analyses searchable across an organization
 - [ ] **Expanded Matrices** — legal, medical, and policy-specific agent panels
+- [ ] **Structured Output Mode** — migrate agent calls to native JSON-mode where the underlying model supports it, reducing reliance on prompt-based formatting
 
 <br/>
 
