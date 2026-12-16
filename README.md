@@ -33,7 +33,7 @@
 
 <br/>
 
-<img src="frontend/public/demo-preview.png" alt="AXIOM results dashboard preview" width="820" style="border-radius: 12px; box-shadow: 0 20px 60px rgba(124,58,237,0.25);" />
+<!-- <img src="frontend/public/demo-preview.png" alt="AXIOM results dashboard preview" width="820" style="border-radius: 12px; box-shadow: 0 20px 60px rgba(124,58,237,0.25);" /> -->
 
 </div>
 
