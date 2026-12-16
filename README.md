@@ -15,7 +15,7 @@
 <br/>
 
 [![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-axiom--blindspot.netlify.app-8052FF?style=for-the-badge&labelColor=000000)](https://axiom-blindspot.netlify.app)
-[![Pitch Film](https://img.shields.io/badge/🎬_PITCH_FILM-Watch_4_min-F55036?style=for-the-badge&labelColor=000000)](#-demo-video)
+[![Demo Video](https://img.shields.io/badge/🎬_PITCH_FILM-Watch_4_min-F55036?style=for-the-badge&labelColor=000000)](#-demo-video)
 [![GitHub stars](https://img.shields.io/github/stars/AmitK241/Axiom?style=for-the-badge&color=8052FF&labelColor=000000)](https://github.com/AmitK241/Axiom/stargazers)
 [![License](https://img.shields.io/badge/LICENSE-MIT-38B2AC?style=for-the-badge&labelColor=000000)](LICENSE)
 
@@ -65,8 +65,7 @@
 
 </div>
 
-<!-- VIDEO: on github.com, edit this README, place the cursor on the empty line below and drag in axiom-pitch-film.mp4. GitHub uploads it and inserts a link that plays inline. -->
-
+https://github.com/user-attachments/assets/ab58e141-13cb-4c1c-b955-ae32342f09a7
 
 <br/>
 
