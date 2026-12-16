@@ -1,4 +1,4 @@
-<div align="center">
+[<div align="center">
 
 <img src="logo.svg" alt="AXIOM logo" width="72" />
 <br/>
@@ -14,7 +14,7 @@
 
 <br/>
 
-[![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-axiom--pied--zeta.vercel.app-8052FF?style=for-the-badge&labelColor=000000)](https://axiom-pied-zeta.vercel.app)
+[![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-[axiom--pied--zeta.vercel.app](https://axiom-blindspot.netlify.app/)-8052FF?style=for-the-badge&labelColor=000000)]([https://axiom-pied-zeta.vercel.app](https://axiom-blindspot.netlify.app/))
 [![GitHub stars](https://img.shields.io/github/stars/AmitK241/Axiom?style=for-the-badge&color=8052FF&labelColor=000000)](https://github.com/AmitK241/Axiom/stargazers)
 [![License](https://img.shields.io/badge/LICENSE-MIT-38B2AC?style=for-the-badge&labelColor=000000)](LICENSE)
 
@@ -273,6 +273,7 @@ Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
 
 <br/>
 
-[![Live Demo](https://img.shields.io/badge/Try_it_now-8052FF?style=for-the-badge&logo=vercel&logoColor=white)](https://axiom-pied-zeta.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Try_it_now-8052FF?style=for-the-badge&logo=vercel&logoColor=white)]([https://axiom-pied-zeta.vercel.app](https://axiom-blindspot.netlify.app/))
 
 </div>
+](https://axiom-blindspot.netlify.app/)
