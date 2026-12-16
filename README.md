@@ -37,6 +37,20 @@
 
 </div>
 
+---
+
+## 🎬 Demo Video
+
+<div align="center">
+
+*A 4-minute pitch film: why blind spots sink ideas, then AXIOM live — pick a matrix, enter a field, and watch AI agents debate its hidden assumptions with cited evidence, ending in a Blind Spot Score, a risk graph and alternative futures.*
+
+</div>
+
+https://github.com/user-attachments/assets/ab58e141-13cb-4c1c-b955-ae32342f09a7
+
+<br/>
+
 <br/>
 
 ## 📋 Table of Contents
@@ -52,20 +66,6 @@
 - [Quick Start](#-quick-start)
 - [Roadmap](#️-roadmap)
 - [License](#-license)
-
-<br/>
-
----
-
-## 🎬 Demo Video
-
-<div align="center">
-
-*A 4-minute pitch film: why blind spots sink ideas, then AXIOM live — pick a matrix, enter a field, and watch AI agents debate its hidden assumptions with cited evidence, ending in a Blind Spot Score, a risk graph and alternative futures.*
-
-</div>
-
-https://github.com/user-attachments/assets/ab58e141-13cb-4c1c-b955-ae32342f09a7
 
 <br/>
 
