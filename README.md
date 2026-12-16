@@ -1,4 +1,4 @@
-[<div align="center">
+<div align="center">
 
 <img src="logo.svg" alt="AXIOM logo" width="72" />
 <br/>
@@ -14,7 +14,8 @@
 
 <br/>
 
-[![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-[axiom--pied--zeta.vercel.app](https://axiom-blindspot.netlify.app/)-8052FF?style=for-the-badge&labelColor=000000)]([https://axiom-pied-zeta.vercel.app](https://axiom-blindspot.netlify.app/))
+[![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-axiom--blindspot.netlify.app-8052FF?style=for-the-badge&labelColor=000000)](https://axiom-blindspot.netlify.app)
+[![Pitch Film](https://img.shields.io/badge/🎬_PITCH_FILM-Watch_4_min-F55036?style=for-the-badge&labelColor=000000)](#-demo-video)
 [![GitHub stars](https://img.shields.io/github/stars/AmitK241/Axiom?style=for-the-badge&color=8052FF&labelColor=000000)](https://github.com/AmitK241/Axiom/stargazers)
 [![License](https://img.shields.io/badge/LICENSE-MIT-38B2AC?style=for-the-badge&labelColor=000000)](LICENSE)
 
@@ -27,7 +28,7 @@
 [![Groq](https://img.shields.io/badge/Groq_LPU-F55036?style=flat-square&logo=groq&logoColor=white)](#)
 [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](#)
 [![D3.js](https://img.shields.io/badge/D3.js-F9A03C?style=flat-square&logo=d3.js&logoColor=white)](#)
-[![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](#)
+[![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](#)
 [![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)](#)
 
 <br/>
@@ -40,6 +41,7 @@
 
 ## 📋 Table of Contents
 
+- [Demo Video](#-demo-video)
 - [Why AXIOM Exists](#-why-axiom-exists)
 - [What It Actually Does](#-what-it-actually-does)
 - [System Architecture](#️-system-architecture)
@@ -54,6 +56,19 @@
 <br/>
 
 ---
+
+## 🎬 Demo Video
+
+<div align="center">
+
+*A 4-minute pitch film: why blind spots sink ideas, then AXIOM live — pick a matrix, enter a field, and watch AI agents debate its hidden assumptions with cited evidence, ending in a Blind Spot Score, a risk graph and alternative futures.*
+
+</div>
+
+<!-- VIDEO: on github.com, edit this README, place the cursor on the empty line below and drag in axiom-pitch-film.mp4. GitHub uploads it and inserts a link that plays inline. -->
+
+
+<br/>
 
 ## 🎯 Why AXIOM Exists
 
@@ -105,7 +120,7 @@ Feed AXIOM a belief, a startup thesis, or a philosophical claim. Four specialize
 ```
 ┌───────────────┐      SSE Stream        ┌────────────────────┐
 │   React SPA    │ ◄───────────────────► │   FastAPI Backend    │
-│  (Vercel Edge)  │   /api/analyze/stream  │      (Render)         │
+│ (Netlify CDN)  │   /api/analyze/stream  │      (Render)         │
 └───────────────┘                         └──────────┬─────────┘
                                                        │
                           ┌─────────────────────────────┼─────────────────────────────┐
@@ -180,9 +195,11 @@ A few things under the hood that go beyond a typical hackathon MVP:
 
 <div align="center">
 
-**👉 [axiom-pied-zeta.vercel.app](https://axiom-pied-zeta.vercel.app)**
+**👉 [axiom-blindspot.netlify.app](https://axiom-blindspot.netlify.app)**
 
 *Try a claim like "AI Research", "Cancer Treatment", or your own startup pitch — pick a matrix, and watch four agents debate it in real time.*
+
+<sub>The backend runs on Render's free tier, so the very first analysis after a quiet spell can take 30–60 seconds while the server wakes up.</sub>
 
 </div>
 
@@ -209,7 +226,7 @@ A few things under the hood that go beyond a typical hackathon MVP:
 </tr>
 <tr>
 <td><b>Infrastructure</b></td>
-<td>Vercel (frontend) · Render (backend)</td>
+<td>Netlify (frontend) · Render (backend)</td>
 </tr>
 </table>
 
@@ -247,6 +264,17 @@ CHROMA_PERSIST_DIR=./chroma_data
 FRONTEND_URL=http://localhost:5173
 ```
 
+### Deploying the Frontend (Netlify)
+
+| Setting | Value |
+|---|---|
+| Base directory | `frontend` |
+| Build command | `npm run build` |
+| Publish directory | `frontend/dist` |
+| Environment variable | `VITE_API_URL` = your backend URL (e.g. your Render service URL) |
+
+`frontend/public/_redirects` (containing `/*  /index.html  200`) makes deep links like `/history` work on refresh. On the backend, set `FRONTEND_URL` to your Netlify URL so CORS allows it.
+
 <br/>
 
 ## 🗺️ Roadmap
@@ -273,7 +301,6 @@ Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
 
 <br/>
 
-[![Live Demo](https://img.shields.io/badge/Try_it_now-8052FF?style=for-the-badge&logo=vercel&logoColor=white)]([https://axiom-pied-zeta.vercel.app](https://axiom-blindspot.netlify.app/))
+[![Try it now](https://img.shields.io/badge/Try_it_now-8052FF?style=for-the-badge&logo=netlify&logoColor=white)](https://axiom-blindspot.netlify.app)
 
 </div>
-](https://axiom-blindspot.netlify.app/)
